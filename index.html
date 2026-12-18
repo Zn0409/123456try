@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日台文化祭 Online | 日台文化祭オンライン</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Google Fonts：繁體中文與日文皆美觀的 Noto Sans TC / JP 與 Serif -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@600;900&family=Noto+Serif+JP:wght@600;900&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tw-red': '#C84B31',      // 台灣紅 / 廟宇朱紅
+                        'tw-gold': '#ECDBBA',     // 天燈暖金
+                        'jp-indigo': '#1D3557',   // 和風藍染
+                        'jp-sakura': '#F4ACB7',   // 櫻花粉
+                        'jp-cream': '#FFF8F0',    // 和紙米白
+                        'lantern-glow': '#FFB703' // 夜市暖黃
+                    },
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', '"Noto Sans JP"', 'sans-serif'],
+                        serif: ['"Noto Serif TC"', '"Noto Serif JP"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* 自訂背景與現代感玻璃擬態樣式 */
+        body {
+            background-color: #FFF8F0;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(244, 172, 183, 0.25) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(255, 183, 3, 0.2) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(200, 75, 49, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+            color: #2D2A2E;
+            overflow-x: hidden;
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.72);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 10px 30px -10px rgba(200, 75, 49, 0.12);
+        }
+
+        .glass-nav {
+            background: rgba(255, 248, 240, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(200, 75, 49, 0.15);
+        }
+
+        /* 櫻花飄落動畫 */
+        .petal {
+            position: fixed;
+            top: -10%;
+            z-index: 1;
+            pointer-events: none;
+            animation: fall linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg) translateX(0px);
+                opacity: 0;
+            }
+            10% { opacity: 0.8; }
+            90% { opacity: 0.8; }
+            100% {
+                transform: translateY(110vh) rotate(360deg) translateX(60px);
+                opacity: 0;
+            }
+        }
+
+        /* 天燈漂浮微動 */
+        .float-slow {
+            animation: floatY 5s ease-in-out infinite;
+        }
+        .float-delay {
+            animation: floatY 6.5s ease-in-out infinite 1.5s;
+        }
+        @keyframes floatY {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-14px); }
+        }
+
+        /* 籤筒搖晃動畫 */
+        .shake-animation {
+            animation: shake 0.6s cubic-bezier(.36,.07,.19,.97) both;
+        }
+        @keyframes shake {
+            10%, 90% { transform: translate3d(-4px, 0, 0) rotate(-3deg); }
+            20%, 80% { transform: translate3d(6px, 0, 0) rotate(4deg); }
+            30%, 50%, 70% { transform: translate3d(-8px, 0, 0) rotate(-5deg); }
+            40%, 60% { transform: translate3d(8px, 0, 0) rotate(5deg); }
+        }
+
+        /* 記憶翻牌 3D 翻轉效果 */
+        .perspective { perspective: 1000px; }
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.5s;
+            transform-style: preserve-3d;
+        }
+        .card-flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 1rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        .card-front {
+            background: linear-gradient(135deg, #C84B31, #E06D53);
+            color: white;
+        }
+        .card-back {
+            background: white;
+            transform: rotateY(180deg);
+            border: 2px solid #F4ACB7;
+        }
+        .card-matched .card-back {
+            background: #FFF8F0;
+            border-color: #10B981;
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.3);
+        }
+
+        /* 印章彈出效果 */
+        .stamp-badge {
+            animation: stampPop 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @keyframes stampPop {
+            0% { transform: scale(2) rotate(-25deg); opacity: 0; }
+            100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+        }
+
+        /* 隱藏捲軸但可滾動 */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-jp-sakura selection:text-jp-indigo">
+
+    <!-- 背景飄落櫻花容器 -->
+    <div id="sakura-container" aria-hidden="true"></div>
+
+    <!-- 頂部導覽列 -->
+    <header class="glass-nav fixed top-0 left-0 right-0 z-50 transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 md:h-20 flex items-center justify-between">
+            <!-- Logo -->
+            <a href="#hero" class="flex items-center gap-2.5 group">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-tw-red to-lantern-glow flex items-center justify-center text-white text-xl shadow-md group-hover:scale-105 transition-transform">
+                    🏮
+                </div>
+                <div class="flex flex-col">
+                    <span class="font-serif font-bold text-lg md:text-xl text-jp-indigo leading-none" data-i18n="siteTitle">日台文化祭</span>
+                    <span class="text-[10px] md:text-xs text-tw-red font-medium tracking-wider uppercase" data-i18n="siteSubtitle">ONLINE FESTIVAL</span>
+                </div>
+            </a>
+
+            <!-- 電腦版導覽選單 -->
+            <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-jp-indigo">
+                <a href="#hero" class="hover:text-tw-red transition-colors" data-i18n="navHome">首頁</a>
+                <a href="#booths" class="hover:text-tw-red transition-colors" data-i18n="navBooths">文化展區</a>
+                <a href="#games" class="hover:text-tw-red transition-colors" data-i18n="navGames">互動小遊戲</a>
+                <a href="#ema-wall" class="hover:text-tw-red transition-colors" data-i18n="navWall">線上祈願牆</a>
+            </nav>
+
+            <!-- 右側功能區：集章進度 & 語言切換 -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <!-- 集章進度按鈕 -->
+                <button onclick="openStampModal()" class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-tw-gold/60 hover:bg-tw-gold text-jp-indigo text-xs sm:text-sm font-bold border border-tw-red/20 transition-all shadow-sm">
+                    <span>💮</span>
+                    <span id="nav-stamp-count">0/7</span>
+                </button>
+
+                <!-- 語言切換按鈕 -->
+                <button id="lang-toggle" onclick="toggleLanguage()" class="flex items-center gap-1.5 px-3 sm:px-4 py-1.5 rounded-full bg-jp-indigo hover:bg-tw-red text-white text-xs sm:text-sm font-bold shadow-md transition-all active:scale-95">
+                    <span>🌐</span>
+                    <span id="lang-label">日本語</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 通知 Toast 提示框 (取代 alert) -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] hidden">
+        <div class="bg-jp-indigo text-white px-6 py-3 rounded-full shadow-2xl flex items-center gap-3 border border-tw-gold/40">
+            <span id="toast-icon" class="text-xl">🎉</span>
+            <span id="toast-msg" class="text-sm font-medium"></span>
+        </div>
+    </div>
+
+    <main class="relative z-10 pt-16 md:pt-20">
+
+        <!-- 1. 首頁主視覺 (Hero Section) -->
+        <section id="hero" class="relative min-h-[82vh] flex items-center justify-center px-4 py-12 overflow-hidden">
+            <!-- 裝飾性天燈與櫻花 SVG/Emoji -->
+            <div class="absolute top-12 left-6 md:left-20 text-5xl md:text-7xl opacity-80 float-slow select-none pointer-events-none">🏮</div>
+            <div class="absolute bottom-16 right-6 md:right-24 text-5xl md:text-7xl opacity-80 float-delay select-none pointer-events-none">🌸</div>
+            <div class="absolute top-28 right-10 md:right-32 text-4xl opacity-60 float-slow select-none pointer-events-none hidden sm:block">🍡</div>
+            <div class="absolute bottom-24 left-10 md:left-32 text-4xl opacity-60 float-delay select-none pointer-events-none hidden sm:block">🧋</div>
+
+            <div class="max-w-4xl mx-auto text-center glass-card rounded-3xl p-8 sm:p-12 md:p-16 border-2 border-white/90">
+                <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-tw-red/10 text-tw-red text-xs sm:text-sm font-bold mb-6 border border-tw-red/20">
+                    <span>✨</span>
+                    <span data-i18n="heroBadge">隨時隨地・線上體驗台日文化交流</span>
+                </div>
+                
+                <h1 class="font-serif text-4xl sm:text-5xl md:text-6xl font-black text-jp-indigo tracking-tight leading-tight mb-6">
+                    <span class="block text-tw-red mb-2" data-i18n="heroTitle1">日台文化祭</span>
+                    <span class="block text-2xl sm:text-3xl md:text-4xl font-bold text-jp-indigo/90" data-i18n="heroTitle2">櫻花與天燈相遇的線上祭典</span>
+                </h1>
+                
+                <p class="text-sm sm:text-base md:text-lg text-gray-700 max-w-2xl mx-auto mb-10 leading-relaxed" data-i18n="heroDesc">
+                    不用買機票、不限時間！在這裡逛遍台日文化對比展區、挑戰趣味互動小遊戲、抽出專屬你的今日運勢籤詩，並在祈願牆上放飛你的天燈與繪馬。
+                </p>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+                    <a href="#games" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-tw-red to-orange-500 hover:from-red-700 hover:to-orange-600 text-white font-bold shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        <span>🎮</span>
+                        <span data-i18n="btnStartGames">馬上玩小遊戲</span>
+                    </a>
+                    <a href="#booths" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white hover:bg-jp-cream text-jp-indigo font-bold border-2 border-jp-indigo/20 shadow-md transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2">
+                        <span>🏮</span>
+                        <span data-i18n="btnExploreBooths">探索文化展區</span>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. 線上文化展區 (Culture Booths) -->
+        <section id="booths" class="py-16 md:py-24 px-4 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-tw-red font-bold text-sm tracking-widest uppercase" data-i18n="boothsLabel">ONLINE EXHIBITION</span>
+                <h2 class="font-serif text-3xl md:text-4xl font-bold text-jp-indigo mt-2 mb-4" data-i18n="boothsTitle">線上文化對比展區</h2>
+                <p class="text-gray-600 max-w-xl mx-auto text-sm md:text-base" data-i18n="boothsSubtitle">點擊各展區卡片閱讀台日文化趣聞，還能收集該展區的數位紀念印章！</p>
+            </div>
+
+            <!-- 展區卡片網格 -->
+            <div id="booths-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 由 JavaScript 動態渲染 -->
+            </div>
+        </section>
+
+        <!-- 3. 互動小遊戲區 (Mini-Games Hub) -->
+        <section id="games" class="py-16 md:py-24 px-4 bg-gradient-to-b from-transparent via-jp-sakura/15 to-transparent">
+            <div class="max-w-5xl mx-auto">
+                <div class="text-center mb-10">
+                    <span class="text-tw-red font-bold text-sm tracking-widest uppercase" data-i18n="gamesLabel">INTERACTIVE PLAYGROUND</span>
+                    <h2 class="font-serif text-3xl md:text-4xl font-bold text-jp-indigo mt-2 mb-4" data-i18n="gamesTitle">互動小遊戲區</h2>
+                    <p class="text-gray-600 max-w-xl mx-auto text-sm md:text-base" data-i18n="gamesSubtitle">三大線上祭典遊戲任你玩，完成挑戰即可獲得對應印章！</p>
+                </div>
+
+                <!-- 遊戲切換分頁標籤 -->
+                <div class="flex flex-wrap justify-center gap-3 mb-8">
+                    <button onclick="switchGameTab('quiz')" id="tab-quiz" class="game-tab px-5 py-3 rounded-full font-bold text-sm md:text-base transition-all shadow-md bg-jp-indigo text-white flex items-center gap-2">
+                        <span>📝</span>
+                        <span data-i18n="gameTabQuiz">台日文化問答</span>
+                    </button>
+                    <button onclick="switchGameTab('omikuji')" id="tab-omikuji" class="game-tab px-5 py-3 rounded-full font-bold text-sm md:text-base transition-all shadow-sm bg-white text-jp-indigo hover:bg-tw-gold/40 flex items-center gap-2">
+                        <span>🎋</span>
+                        <span data-i18n="gameTabOmikuji">線上求籤筒</span>
+                    </button>
+                    <button onclick="switchGameTab('memory')" id="tab-memory" class="game-tab px-5 py-3 rounded-full font-bold text-sm md:text-base transition-all shadow-sm bg-white text-jp-indigo hover:bg-tw-gold/40 flex items-center gap-2">
+                        <span>🃏</span>
+                        <span data-i18n="gameTabMemory">美食記憶翻牌</span>
+                    </button>
+                </div>
+
+                <!-- 遊戲主容器 -->
+                <div class="glass-card rounded-3xl p-6 sm:p-8 md:p-10 min-h-[420px] flex flex-col justify-center">
+                    
+                    <!-- (A) 台日文化問答挑戰 -->
+                    <div id="game-quiz" class="game-panel">
+                        <div id="quiz-start-view" class="text-center py-8">
+                            <div class="text-6xl mb-4">🎯</div>
+                            <h3 class="font-serif text-2xl font-bold text-jp-indigo mb-3" data-i18n="quizTitle">台日文化問答大挑戰</h3>
+                            <p class="text-gray-600 mb-8 max-w-md mx-auto" data-i18n="quizDesc">共 5 題趣味選擇題，測試你對台灣與日本飲食、習俗與文化的了解程度！</p>
+                            <button onclick="startQuiz()" class="px-8 py-3.5 rounded-full bg-tw-red hover:bg-red-700 text-white font-bold shadow-lg transition-all" data-i18n="btnStartQuiz">開始挑戰</button>
+                        </div>
+
+                        <div id="quiz-play-view" class="hidden max-w-2xl mx-auto w-full">
+                            <div class="flex justify-between items-center text-sm font-bold text-jp-indigo/70 mb-4">
+                                <span id="quiz-progress">1 / 5</span>
+                                <span id="quiz-score-badge" class="px-3 py-1 rounded-full bg-tw-gold/60 text-jp-indigo">Score: 0</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-6 overflow-hidden">
+                                <div id="quiz-bar" class="bg-tw-red h-2.5 rounded-full transition-all duration-300" style="width: 20%"></div>
+                            </div>
+                            <h4 id="quiz-question" class="text-xl md:text-2xl font-bold text-jp-indigo mb-6 leading-snug"></h4>
+                            <div id="quiz-options" class="grid grid-cols-1 gap-3 mb-6"></div>
+                            <div id="quiz-explanation" class="hidden p-4 rounded-2xl bg-tw-gold/40 border border-tw-gold text-sm text-jp-indigo mb-6"></div>
+                            <div class="text-right">
+                                <button id="quiz-next-btn" onclick="nextQuestion()" class="hidden px-6 py-2.5 rounded-full bg-jp-indigo text-white font-bold hover:bg-tw-red transition-colors" data-i18n="btnNextQuestion">下一題 →</button>
+                            </div>
+                        </div>
+
+                        <div id="quiz-result-view" class="hidden text-center py-8">
+                            <div id="quiz-result-emoji" class="text-6xl mb-4">🏆</div>
+                            <h3 class="font-serif text-3xl font-bold text-jp-indigo mb-2" data-i18n="quizFinished">挑戰完成！</h3>
+                            <p id="quiz-final-score" class="text-xl text-tw-red font-bold mb-4"></p>
+                            <p id="quiz-final-msg" class="text-gray-600 mb-8"></p>
+                            <button onclick="startQuiz()" class="px-8 py-3 rounded-full bg-jp-indigo hover:bg-tw-red text-white font-bold transition-colors" data-i18n="btnRetryQuiz">再玩一次</button>
+                        </div>
+                    </div>
+
+                    <!-- (B) 線上求籤筒 (Omikuji) -->
+                    <div id="game-omikuji" class="game-panel hidden text-center py-4">
+                        <h3 class="font-serif text-2xl font-bold text-jp-indigo mb-2" data-i18n="omikujiTitle">台日雙語幸運籤筒</h3>
+                        <p class="text-gray-600 text-sm mb-8" data-i18n="omikujiDesc">點擊下方籤筒搖一搖，抽出今天的專屬運勢與台日文化小建議！</p>
+                        
+                        <div class="flex flex-col items-center justify-center">
+                            <button id="omikuji-box" onclick="drawOmikuji()" class="relative group cursor-pointer focus:outline-none mb-6">
+                                <div class="w-32 h-44 bg-gradient-to-b from-tw-red to-red-900 rounded-xl shadow-2xl border-4 border-tw-gold flex flex-col items-center justify-center transition-transform group-hover:scale-105">
+                                    <div class="w-20 h-3 bg-tw-gold/80 rounded-full mb-3"></div>
+                                    <span class="font-serif text-tw-gold text-3xl font-black tracking-widest [writing-mode:vertical-rl]">御神籤</span>
+                                </div>
+                                <span class="block mt-3 text-sm font-bold text-tw-red animate-pulse" data-i18n="omikujiTapHint">👆 點擊抽籤</span>
+                            </button>
+
+                            <!-- 抽籤結果紙條 -->
+                            <div id="omikuji-result" class="hidden w-full max-w-md bg-white border-2 border-tw-red rounded-2xl p-6 shadow-xl relative overflow-hidden">
+                                <div class="absolute top-0 left-0 right-0 h-2 bg-tw-red"></div>
+                                <div class="text-xs font-bold text-gray-400 tracking-widest mb-1" data-i18n="omikujiResultLabel">TODAY'S FORTUNE</div>
+                                <div id="omikuji-luck" class="font-serif text-4xl font-black text-tw-red my-2">大吉</div>
+                                <p id="omikuji-poem" class="text-jp-indigo font-medium my-4 leading-relaxed"></p>
+                                <div class="bg-jp-cream rounded-xl p-3 text-left text-sm text-gray-700 border border-tw-gold">
+                                    <span class="font-bold text-tw-red" data-i18n="omikujiAdviceLabel">💡 今日文化小建議：</span>
+                                    <span id="omikuji-advice"></span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- (C) 美食記憶翻牌對對碰 -->
+                    <div id="game-memory" class="game-panel hidden">
+                        <div class="flex flex-wrap justify-between items-center gap-4 mb-6">
+                            <div>
+                                <h3 class="font-serif text-2xl font-bold text-jp-indigo" data-i18n="memoryTitle">台日美食文化配對</h3>
+                                <p class="text-xs sm:text-sm text-gray-600" data-i18n="memoryDesc">找出兩兩相同的台日代表符號！</p>
+                            </div>
+                            <div class="flex items-center gap-3 text-sm font-bold">
+                                <span class="px-3 py-1.5 rounded-full bg-white shadow-sm text-jp-indigo">
+                                    <span data-i18n="memoryMoves">步數</span>: <span id="memory-moves-count">0</span>
+                                </span>
+                                <span class="px-3 py-1.5 rounded-full bg-white shadow-sm text-jp-indigo">
+                                    ⏱️ <span id="memory-timer">0</span>s
+                                </span>
+                                <button onclick="initMemoryGame()" class="px-4 py-1.5 rounded-full bg-tw-red text-white hover:bg-red-700 transition-colors" data-i18n="btnReset">重新開始</button>
+                            </div>
+                        </div>
+
+                        <div id="memory-grid" class="grid grid-cols-4 gap-3 sm:gap-4 max-w-lg mx-auto aspect-square">
+                            <!-- 由 JavaScript 動態產生 -->
+                        </div>
+                        
+                        <div id="memory-win-banner" class="hidden mt-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-center text-emerald-800 font-bold">
+                            🎉 <span id="memory-win-text"></span>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. 線上祈願牆 / 繪馬牆 (Virtual Ema Wall) -->
+        <section id="ema-wall" class="py-16 md:py-24 px-4 max-w-7xl mx-auto">
+            <div class="text-center mb-12">
+                <span class="text-tw-red font-bold text-sm tracking-widest uppercase" data-i18n="wallLabel">VIRTUAL WISH WALL</span>
+                <h2 class="font-serif text-3xl md:text-4xl font-bold text-jp-indigo mt-2 mb-4" data-i18n="wallTitle">線上祈願牆：天燈與繪馬</h2>
+                <p class="text-gray-600 max-w-xl mx-auto text-sm md:text-base" data-i18n="wallSubtitle">寫下你的心願，選擇台灣天燈或日本繪馬樣式，讓祝福在線上祭典永遠留存。</p>
+            </div>
+
+            <!-- 填寫祈願表單 -->
+            <div class="glass-card rounded-3xl p-6 sm:p-8 max-w-2xl mx-auto mb-12 border border-tw-gold/60">
+                <form id="wish-form" onsubmit="submitWish(event)" class="space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-bold text-jp-indigo mb-1.5" data-i18n="labelName">你的暱稱</label>
+                            <input type="text" id="wish-name" required maxlength="15" class="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-gray-200 focus:border-tw-red focus:ring-2 focus:ring-tw-red/20 outline-none transition-all" placeholder="小明 / たろう">
+                        </div>
+                        <div>
+                            <label class="block text-sm font-bold text-jp-indigo mb-1.5" data-i18n="labelStyle">選擇樣式</label>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="wish-style" value="lantern" checked class="peer sr-only">
+                                    <div class="text-center py-2.5 rounded-xl border-2 border-gray-200 bg-white peer-checked:border-tw-red peer-checked:bg-tw-red/10 font-bold text-sm transition-all">
+                                        🏮 <span data-i18n="styleLantern">台灣天燈</span>
+                                    </div>
+                                </label>
+                                <label class="cursor-pointer">
+                                    <input type="radio" name="wish-style" value="ema" class="peer sr-only">
+                                    <div class="text-center py-2.5 rounded-xl border-2 border-gray-200 bg-white peer-checked:border-amber-600 peer-checked:bg-amber-50 font-bold text-sm transition-all">
+                                        🪵 <span data-i18n="styleEma">日本繪馬</span>
+                                    </div>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-jp-indigo mb-1.5" data-i18n="labelWish">寫下願望</label>
+                        <textarea id="wish-text" required maxlength="80" rows="2" class="w-full px-4 py-2.5 rounded-xl bg-white/80 border border-gray-200 focus:border-tw-red focus:ring-2 focus:ring-tw-red/20 outline-none transition-all resize-none" data-i18n-placeholder="wishPlaceholder" placeholder="希望明年能去京都賞櫻，也希望每天都能喝到好喝的珍奶！"></textarea>
+                    </div>
+                    <button type="submit" class="w-full py-3 rounded-xl bg-jp-indigo hover:bg-tw-red text-white font-bold shadow-md transition-all flex items-center justify-center gap-2">
+                        <span>✨</span>
+                        <span data-i18n="btnPostWish">掛上祈願牆</span>
+                    </button>
+                </form>
+            </div>
+
+            <!-- 祈願展示牆 -->
+            <div id="wishes-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 由 JavaScript 動態渲染 -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- 頁尾 -->
+    <footer class="bg-jp-indigo text-jp-cream py-10 px-4 mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-6 text-center md:text-left">
+            <div>
+                <div class="font-serif text-xl font-bold flex items-center justify-center md:justify-start gap-2 mb-1">
+                    <span>🏮</span>
+                    <span data-i18n="siteTitle">日台文化祭 Online</span>
+                    <span>🌸</span>
+                </div>
+                <p class="text-xs text-jp-cream/70" data-i18n="footerDesc">以文化、美食與互動遊戲連結台灣與日本的線上交流空間。</p>
+            </div>
+            <div class="text-xs text-jp-cream/60">
+                © 2026 <span data-i18n="footerCopy">日台文化祭 Online ・ 線上互動體驗專案</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- 文化展區詳細介紹 Modal -->
+    <div id="booth-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-[fadeIn_0.2s_ease-out]">
+            <button onclick="closeBoothModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 font-bold transition-colors">✕</button>
+            <div id="modal-emoji" class="text-5xl mb-4"></div>
+            <span id="modal-tag" class="inline-block px-3 py-1 rounded-full bg-tw-red/10 text-tw-red text-xs font-bold mb-2"></span>
+            <h3 id="modal-title" class="font-serif text-2xl font-bold text-jp-indigo mb-4"></h3>
+            <p id="modal-content" class="text-gray-700 leading-relaxed mb-6 text-sm sm:text-base"></p>
+            <div class="bg-jp-cream rounded-2xl p-4 border border-tw-gold mb-6">
+                <div class="text-xs font-bold text-tw-red mb-1" data-i18n="modalHighlight">💡 台日文化對比小亮點</div>
+                <p id="modal-compare" class="text-sm text-jp-indigo font-medium"></p>
+            </div>
+            <button onclick="closeBoothModal()" class="w-full py-3 rounded-xl bg-jp-indigo hover:bg-tw-red text-white font-bold transition-colors" data-i18n="btnClose">關閉並收下印章</button>
+        </div>
+    </div>
+
+    <!-- 數位集章卡 Modal -->
+    <div id="stamp-modal" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+        <div class="bg-jp-cream rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl relative border-4 border-tw-gold">
+            <button onclick="closeStampModal()" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white hover:bg-gray-100 flex items-center justify-center text-gray-600 font-bold shadow-sm">✕</button>
+            
+            <div class="text-center mb-6">
+                <div class="text-4xl mb-2">💮</div>
+                <h3 class="font-serif text-2xl font-bold text-jp-indigo" data-i18n="stampCardTitle">數位集章護照</h3>
+                <p class="text-sm text-gray-600 mt-1" data-i18n="stampCardDesc">逛展區、玩遊戲、寫祈願，收集全部 7 枚印章獲得榮譽徽章！</p>
+            </div>
+
+            <div id="stamp-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+                <!-- 由 JS 渲染 -->
+            </div>
+
+            <div id="stamp-complete-badge" class="hidden text-center p-4 rounded-2xl bg-gradient-to-r from-tw-red to-orange-500 text-white shadow-lg">
+                <div class="text-3xl mb-1">🏅</div>
+                <div class="font-serif font-bold text-lg" data-i18n="badgeTitle">台日友好榮譽徽章</div>
+                <div class="text-xs opacity-90" data-i18n="badgeDesc">恭喜你完成所有線上祭典體驗！</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. 多語系資料庫 (繁體中文 zh / 日本語 ja)
+        // ==========================================
+        let currentLang = 'zh';
+
+        const i18n = {
+            zh: {
+                siteTitle: '日台文化祭',
+                siteSubtitle: 'ONLINE FESTIVAL',
+                navHome: '首頁',
+                navBooths: '文化展區',
+                navGames: '互動小遊戲',
+                navWall: '線上祈願牆',
+                heroBadge: '隨時隨地・線上體驗台日文化交流',
+                heroTitle1: '日台文化祭',
+                heroTitle2: '櫻花與天燈相遇的線上祭典',
+                heroDesc: '不用買機票、不限時間！在這裡逛遍台日文化對比展區、挑戰趣味互動小遊戲、抽出專屬你的今日運勢籤詩，並在祈願牆上放飛你的天燈與繪馬。',
+                btnStartGames: '馬上玩小遊戲',
+                btnExploreBooths: '探索文化展區',
+                boothsLabel: 'ONLINE EXHIBITION',
+                boothsTitle: '線上文化對比展區',
+                boothsSubtitle: '點擊各展區卡片閱讀台日文化趣聞，還能收集該展區的數位紀念印章！',
+                gamesLabel: 'INTERACTIVE PLAYGROUND',
+                gamesTitle: '互動小遊戲區',
+                gamesSubtitle: '三大線上祭典遊戲任你玩，完成挑戰即可獲得對應印章！',
+                gameTabQuiz: '台日文化問答',
+                gameTabOmikuji: '線上求籤筒',
+                gameTabMemory: '美食記憶翻牌',
+                quizTitle: '台日文化問答大挑戰',
+                quizDesc: '共 5 題趣味選擇題，測試你對台灣與日本飲食、習俗與文化的了解程度！',
+                btnStartQuiz: '開始挑戰',
+                btnNextQuestion: '下一題 →',
+                quizFinished: '挑戰完成！',
+                btnRetryQuiz: '再玩一次',
+                omikujiTitle: '台日雙語幸運籤筒',
+                omikujiDesc: '點擊下方籤筒搖一搖，抽出今天的專屬運勢與台日文化小建議！',
+                omikujiTapHint: '👆 點擊抽籤',
+                omikujiResultLabel: '今日運勢',
+                omikujiAdviceLabel: '💡 今日文化小建議：',
+                memoryTitle: '台日美食文化配對',
+                memoryDesc: '找出兩兩相同的台日代表符號！',
+                memoryMoves: '步數',
+                btnReset: '重新開始',
+                wallLabel: 'VIRTUAL WISH WALL',
+                wallTitle: '線上祈願牆：天燈與繪馬',
+                wallSubtitle: '寫下你的心願，選擇台灣天燈或日本繪馬樣式，讓祝福在線上祭典永遠留存。',
+                labelName: '你的暱稱',
+                labelStyle: '選擇樣式',
+                styleLantern: '台灣天燈',
+                styleEma: '日本繪馬',
+                labelWish: '寫下願望',
+                wishPlaceholder: '希望明年能去京都賞櫻，也希望每天都能喝到好喝的珍奶！',
+                btnPostWish: '掛上祈願牆',
+                footerDesc: '以文化、美食與互動遊戲連結台灣與日本的線上交流空間。',
+                footerCopy: '日台文化祭 Online ・ 線上互動體驗專案',
+                modalHighlight: '💡 台日文化對比小亮點',
+                btnClose: '關閉並收下印章',
+                stampCardTitle: '數位集章護照',
+                stampCardDesc: '逛展區、玩遊戲、寫祈願，收集全部 7 枚印章獲得榮譽徽章！',
+                badgeTitle: '台日友好榮譽徽章',
+                badgeDesc: '恭喜你完成所有線上祭典體驗！',
+                toastStampEarned: '獲得新印章：',
+                toastWishPosted: '已將你的祝福掛上祈願牆！',
+                clickToRead: '點擊探索 →',
+                stamped: '已集章'
+            },
+            ja: {
+                siteTitle: '日台文化祭',
+                siteSubtitle: 'オンライン',
+                navHome: 'トップ',
+                navBooths: '文化ブース',
+                navGames: 'ミニゲーム',
+                navWall: '絵馬・天燈の壁',
+                heroBadge: 'いつでもどこでも・オンラインで日台文化交流',
+                heroTitle1: '日台文化祭',
+                heroTitle2: '桜とランタンが出会うオンライン祭り',
+                heroDesc: '飛行機に乗らなくても、時間を選ばず楽しめる！日台の文化比較ブースを巡り、ミニゲームに挑戦したり、おみくじを引いたり、絵馬と天燈に願いを込めてみましょう。',
+                btnStartGames: 'ゲームで遊ぶ',
+                btnExploreBooths: '文化ブースを見る',
+                boothsLabel: 'ONLINE EXHIBITION',
+                boothsTitle: 'オンライン文化比較ブース',
+                boothsSubtitle: '各カードをクリックして日台の文化豆知識を読むと、デジタルスタンプがもらえます！',
+                gamesLabel: 'INTERACTIVE PLAYGROUND',
+                gamesTitle: 'インタラクティブ・ゲーム',
+                gamesSubtitle: '3種類のオンラインお祭りゲームに挑戦して、記念スタンプを集めよう！',
+                gameTabQuiz: '日台文化クイズ',
+                gameTabOmikuji: 'オンラインおみくじ',
+                gameTabMemory: 'グルメ神経衰弱',
+                quizTitle: '日台文化クイズチャレンジ',
+                quizDesc: '全5問の選択クイズ！台湾と日本のグルメ・習慣・文化についてどれくらい知ってるかな？',
+                btnStartQuiz: '挑戦する',
+                btnNextQuestion: '次の問題 →',
+                quizFinished: 'チャレンジ完了！',
+                btnRetryQuiz: 'もう一度遊ぶ',
+                omikujiTitle: '日台バイリンガルおみくじ',
+                omikujiDesc: 'おみくじ箱をクリックして振ると、今日の運勢と日台文化のアドバイスが出ます！',
+                omikujiTapHint: '👆 クリックして引く',
+                omikujiResultLabel: '今日の運勢',
+                omikujiAdviceLabel: '💡 今日の文化アドバイス：',
+                memoryTitle: '日台グルメ・文化マッチング',
+                memoryDesc: '同じ台湾と日本の象徴ペアを見つけよう！',
+                memoryMoves: '手数',
+                btnReset: 'やり直す',
+                wallLabel: 'VIRTUAL WISH WALL',
+                wallTitle: 'オンライン祈願の壁：天燈と絵馬',
+                wallSubtitle: '台湾の天燈か日本の絵馬を選んで、願い事を書いてみんなにシェアしましょう。',
+                labelName: 'ニックネーム',
+                labelStyle: 'スタイルを選択',
+                styleLantern: '台湾の天燈',
+                styleEma: '日本の絵馬',
+                labelWish: '願い事',
+                wishPlaceholder: '来年は台湾の夜市でタピオカを飲みながら食べ歩きしたい！',
+                btnPostWish: '祈願の壁に掛ける',
+                footerDesc: '文化・グルメ・ゲームで台湾と日本をつなぐオンライン交流スペース。',
+                footerCopy: '日台文化祭オンライン ・ インタラクティブ体験',
+                modalHighlight: '💡 日台文化比較のポイント',
+                btnClose: '閉じてスタンプを受け取る',
+                stampCardTitle: 'デジタルスタンプ帳',
+                stampCardDesc: 'ブース閲覧・ゲーム・祈願で全7個のスタンプを集めると名誉バッジがもらえます！',
+                badgeTitle: '日台友好名誉バッジ',
+                badgeDesc: 'すべてのオンライン体験をコンプリートしました！',
+                toastStampEarned: 'スタンプ獲得：',
+                toastWishPosted: 'あなたの願いを壁に掛けました！',
+                clickToRead: '詳しく見る →',
+                stamped: '獲得済'
+            }
+        };
+
+        // 展區資料
+        const boothsData = [
+            {
+                id: 'booth_food',
+                emoji: '🍢',
+                tag: { zh: '美食文化', ja: 'グルメ文化' },
+                title: { zh: '台灣夜市 vs 日本祭典屋台', ja: '台湾夜市 vs 日本のお祭り屋台' },
+                short: { zh: '越夜越熱鬧的街頭小吃靈魂！', ja: '夜が更けるほど賑わう屋台グルメの魂！' },
+                content: {
+                    zh: '台灣的夜市是全年無休的庶民廚房，從蚵仔煎、滷肉飯到珍珠奶茶應有盡有；而日本的屋台通常在夏季花火大會或神社祭典登場，章魚燒、炒麵、蘋果糖與撈金魚是必備回憶。',
+                    ja: '台湾の夜市は一年中毎日賑わう庶民の台所で、牡蠣オムレツや魯肉飯、タピオカミルクティーなどが人気です。日本の屋台は夏祭りや花火大会に登場し、たこ焼き、焼きそば、りんご飴が定番です。'
+                },
+                compare: {
+                    zh: '台灣夜市多為固定商圈與常設攤位；日本屋台則常伴隨季節性祭典出現。',
+                    ja: '台湾は常設のエリアが多いのに対し、日本は季節のお祭りに合わせて出現するのが特徴。'
+                }
+            },
+            {
+                id: 'booth_tea',
+                emoji: '🍵',
+                tag: { zh: '茶飲美學', ja: 'お茶の美学' },
+                title: { zh: '台灣高山茶 vs 日本抹茶道', ja: '台湾高山茶 vs 日本の抹茶' },
+                short: { zh: '一壺烏龍茶與一碗抹茶的對話。', ja: '一杯の烏龍茶と一服の抹茶の対話。' },
+                content: {
+                    zh: '台灣茶講究「香氣與回甘」，手搖飲文化更將茶飲推向世界，成為日常生活的一部分；日本抹茶與茶道則重視「一期一會」的禮儀與靜謐氛圍，將品茶昇華為藝術。',
+                    ja: '台湾茶は「香りと甘みの余韻」を重視し、ドリンクスタンド文化によって日常に根付いています。日本の抹茶と茶道は「一期一会」の心と静寂を大切にする伝統芸術です。'
+                },
+                compare: {
+                    zh: '台灣常以壺沖泡並多次回沖；日本抹茶則是將茶粉以茶筅打發後整碗飲用。',
+                    ja: '台湾は茶葉を急須で何度も抽出しますが、抹茶は茶筅で泡立ててそのままいただきます。'
+                }
+            },
+            {
+                id: 'booth_rail',
+                emoji: '🚄',
+                tag: { zh: '鐵道風景', ja: '鉄道の風景' },
+                title: { zh: '鐵道便當與集章旅行', ja: '駅弁とスタンプの旅' },
+                short: { zh: '串起島嶼與城鎮的慢旅行。', ja: '島と街をつなぐスロートラベル。' },
+                content: {
+                    zh: '無論是台灣的台鐵便當還是日本的「駅弁」，搭火車吃便當都是台日旅客共同的浪漫。兩地也都有濃厚的鐵道集章文化，許多台灣觀光支線更與日本鐵道締結姊妹路線。',
+                    ja: '台湾の台鉄弁当も日本の駅弁も、車窓を眺めながら食べるのが旅の醍醐味。両国とも駅のスタンプ集めが盛んで、台湾のローカル線と日本の鉄道の姉妹提携も増えています。'
+                },
+                compare: {
+                    zh: '台鐵便當以熱騰騰的排骨飯聞名；日本駅弁則多為冷食且極具地方特色。',
+                    ja: '台湾は温かい排骨（パイコー）弁当が定番、日本は冷めても美味しいご当地駅弁が豊富。'
+                }
+            },
+            {
+                id: 'booth_craft',
+                emoji: '🎨',
+                tag: { zh: '文創與祈福', ja: 'アートと祈り' },
+                title: { zh: '平溪天燈 vs 神社繪馬', ja: '平渓の天燈 vs 神社の絵馬' },
+                short: { zh: '將心願寫下來，寄託給天空與神明。', ja: '願いを文字にして、空や神様へ届ける。' },
+                content: {
+                    zh: '在台灣平溪，人們會把願望寫在天燈的四面上，點火後讓它緩緩升空；在日本神社，則會將心願寫在五角形的木板「繪馬」上，整齊掛在繪馬架上祈求實現。',
+                    ja: '台湾の平渓ではランタン（天燈）の4面に願いを書いて夜空へ飛ばします。日本の神社では五角形の木の板「絵馬」に願いを記して奉納します。'
+                },
+                compare: {
+                    zh: '兩者都是「把願望具體寫出來」的溫柔儀式，象徵對未來的美好期盼。',
+                    ja: 'どちらも「願いを言葉にして形にする」という、未来への希望を込めた優しい文化です。'
+                }
+            }
+        ];
+
+        // 問答題庫
+        const quizData = [
+            {
+                q: { zh: '台灣平溪放天燈時，通常會把願望寫在天燈的幾面上？', ja: '台湾の平渓で天燈（ランタン）を飛ばす時、通常いくつの面に願い事を書きますか？' },
+                options: [
+                    { zh: '1 面', ja: '1面' },
+                    { zh: '2 面', ja: '2面' },
+                    { zh: '4 面', ja: '4面' }
+                ],
+                answer: 2,
+                exp: { zh: '天燈有 4 個側面，而且每一面顏色還可能代表不同運勢（如紅色平安、黃色財運）喔！', ja: '天燈には4つの面があり、赤は健康・黄色は金運など色によって願いの意味が異なります。' }
+            },
+            {
+                q: { zh: '在日本神社求籤如果抽到「凶」，傳統上通常會怎麼做？', ja: '日本の神社でおみくじを引いて「凶」が出た時、伝統的にはどうすることが多いですか？' },
+                options: [
+                    { zh: '帶回家貼在牆上', ja: '家に持ち帰って壁に貼る' },
+                    { zh: '綁在神社指定的結籤架上', ja: '境内の結び所に結んで帰る' },
+                    { zh: '丟進許願池', ja: '池に投げ入れる' }
+                ],
+                answer: 1,
+                exp: { zh: '把凶籤綁在神社的架子上，象徵把不好的運氣留在神明身邊請神明化解。', ja: '悪い運気を境内に留め、神様に良縁や幸運へと変えてもらうという意味があります。' }
+            },
+            {
+                q: { zh: '哪一種飲料被公認為台灣的國民飲料，並在日本引發過排隊風潮？', ja: '台湾の国民的ドリンクとされ、日本でも大ブームを巻き起こした飲み物はどれ？' },
+                options: [
+                    { zh: '珍珠奶茶', ja: 'タピオカミルクティー' },
+                    { zh: '抹茶拿鐵', ja: '抹茶ラテ' },
+                    { zh: '彈珠汽水', ja: 'ラムネ' }
+                ],
+                answer: 0,
+                exp: { zh: '珍珠奶茶（タピオカミルクティー）源自台灣，Q彈的珍珠口感風靡台日！', ja: 'タピオカミルクティーは台湾発祥。モチモチの食感が日台両国で大ヒットしました。' }
+            },
+            {
+                q: { zh: '日本夏天祭典常聽到的「金魚すくい」是什麼遊戲？', ja: '日本の夏祭りでおなじみの「金魚すくい」とはどんな遊び？' },
+                options: [
+                    { zh: '用釣竿釣玩具', ja: '釣り竿でおもちゃを釣る' },
+                    { zh: '用薄紙網撈金魚', ja: '薄い紙のポイで金魚をすくう' },
+                    { zh: '用弓箭射靶子', ja: '弓矢で的を射る' }
+                ],
+                answer: 1,
+                exp: { zh: '撈金魚使用稱為「ポイ」的薄紙網，非常考驗手腕的技巧與耐心。', ja: '「ポイ」と呼ばれる薄い和紙を貼った枠を使い、破れないように金魚をすくいます。' }
+            },
+            {
+                q: { zh: '台灣人說的「歐巴桑、歐吉桑」其實源自哪個語言？', ja: '台湾でよく使われる「歐巴桑（オバサン）」「歐吉桑（オジサン）」の語源はどの言語？' },
+                options: [
+                    { zh: '英語', ja: '英語' },
+                    { zh: '日語', ja: '日本語' },
+                    { zh: '西班牙語', ja: 'スペイン語' }
+                ],
+                answer: 1,
+                exp: { zh: '台灣日常生活中有許多日語借詞，例如便當（弁当）、阿莎力（あっさり）、運將（運ちゃん）。', ja: '台湾の日常には日本語由来の言葉がたくさん残っており、弁当や「あっさり」なども通じます。' }
+            }
+        ];
+
+        // 籤詩資料
+        const omikujiList = [
+            {
+                luck: { zh: '大吉', ja: '大吉' },
+                poem: { zh: '櫻花盛開迎暖風，天燈高飛願望成。', ja: '桜花爛漫として春風を迎え、天燈高く舞い上がり願い叶う。' },
+                advice: { zh: '今天非常適合喝一杯珍珠奶茶或抹茶拿鐵來慶祝好運！', ja: '今日はタピオカミルクティーか抹茶ラテで幸運を祝うのに最高の日です！' }
+            },
+            {
+                luck: { zh: '中吉', ja: '中吉' },
+                poem: { zh: '微笑相迎好緣來，台日友誼暖心懷。', ja: '笑顔で迎えれば良縁が訪れ、日台の絆が心を温める。' },
+                advice: { zh: '試著對身邊的人說聲「謝謝」或「ありがとう」吧。', ja: '身近な人に「謝謝（ありがとう）」と声をかけてみましょう。' }
+            },
+            {
+                luck: { zh: '小吉', ja: '小吉' },
+                poem: { zh: '慢步鐵道賞風景，平淡日常藏驚喜。', ja: '鉄道の旅のようにゆっくり進めば、日常に小さな発見あり。' },
+                advice: { zh: '放慢腳步，晚餐可以考慮吃碗拉麵或滷肉飯喔。', ja: '少しペースを落として、夕食はラーメンか魯肉飯にしてみては？' }
+            },
+            {
+                luck: { zh: '吉', ja: '吉' },
+                poem: { zh: '燈火通明照前路，勇敢嘗試新事物。', ja: '提灯の明かりが前方を照らす。新しいことに挑戦する吉日。' },
+                advice: { zh: '到祈願牆寫下一個你今年最想實現的小目標吧！', ja: '祈願の壁に、今年叶えたい小さな目標を一つ書いてみましょう！' }
+            }
+        ];
+
+        // 記憶翻牌項目
+        const memoryPairs = [
+            { id: 'boba', emoji: '🧋', zh: '珍珠奶茶', ja: 'タピオカ' },
+            { id: 'ramen', emoji: '🍜', zh: '日式拉麵', ja: 'ラーメン' },
+            { id: 'lantern', emoji: '🏮', zh: '台灣天燈', ja: '天燈' },
+            { id: 'sakura', emoji: '🌸', zh: '日本櫻花', ja: '桜' },
+            { id: 'dango', emoji: '🍡', zh: '三色糰子', ja: 'お団子' },
+            { id: 'pineapple', emoji: '🍍', zh: '鳳梨酥', ja: 'パイナップル' },
+            { id: 'torii', emoji: '⛩️', zh: '神社鳥居', ja: '鳥居' },
+            { id: 'train', emoji: '🚄', zh: '高鐵/新幹線', ja: '新幹線' }
+        ];
+
+        // 集章清單
+        const stampDefs = [
+            { id: 'booth_food', emoji: '🍢', zh: '美食展區', ja: 'グルメ' },
+            { id: 'booth_tea', emoji: '🍵', zh: '茶飲展區', ja: 'お茶' },
+            { id: 'booth_rail', emoji: '🚄', zh: '鐵道展區', ja: '鉄道' },
+            { id: 'booth_craft', emoji: '🎨', zh: '祈福展區', ja: 'アート' },
+            { id: 'game_quiz', emoji: '🎯', zh: '文化問答', ja: 'クイズ' },
+            { id: 'game_omikuji', emoji: '🎋', zh: '幸運求籤', ja: 'おみくじ' },
+            { id: 'wish_wall', emoji: '✨', zh: '祈願留言', ja: '祈願' }
+        ];
+
+        // 狀態管理 (儲存於 localStorage)
+        let stamps = JSON.parse(localStorage.getItem('jt_stamps') || '[]');
+        let wishes = JSON.parse(localStorage.getItem('jt_wishes') || 'null') || [
+            { name: 'Yuki', style: 'lantern', text: '希望今年冬天可以去台灣逛夜市吃胡椒餅！', time: '2026/12/18' },
+            { name: '阿翔', style: 'ema', text: '台日友好！希望有機會去北海道搭新幹線看雪景。', time: '2026/12/18' },
+            { name: 'Haru', style: 'ema', text: 'みんなの毎日が笑顔でいっぱいになりますように🌸', time: '2026/12/18' }
+        ];
+
+        // ==========================================
+        // 2. 介面初始化與語言切換
+        // ==========================================
+        function createSakura() {
+            const container = document.getElementById('sakura-container');
+            const petals = ['🌸', '✿', '❀'];
+            for (let i = 0; i < 14; i++) {
+                const el = document.createElement('div');
+                el.className = 'petal select-none';
+                el.textContent = petals[Math.floor(Math.random() * petals.length)];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (Math.random() * 14 + 12) + 'px';
+                el.style.animationDuration = (Math.random() * 8 + 8) + 's';
+                el.style.animationDelay = (Math.random() * 10) + 's';
+                container.appendChild(el);
+            }
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'zh' ? 'ja' : 'zh';
+            document.documentElement.lang = currentLang === 'zh' ? 'zh-Hant' : 'ja';
+            document.getElementById('lang-label').textContent = currentLang === 'zh' ? '日本語' : '中文';
+            applyTranslations();
+            renderBooths();
+            renderWishes();
+            renderStampCard();
+            if (!document.getElementById('quiz-play-view').classList.contains('hidden')) {
+                showQuestion();
+            }
+            if (!document.getElementById('game-memory').classList.contains('hidden')) {
+                updateMemoryLabels();
+            }
+        }
+
+        function applyTranslations() {
+            const dict = i18n[currentLang];
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (dict[key]) el.textContent = dict[key];
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (dict[key]) el.placeholder = dict[key];
+            });
+        }
+
+        function showToast(msg, icon = '🎉') {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-icon').textContent = icon;
+            document.getElementById('toast-msg').textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3000);
+        }
+
+        // ==========================================
+        // 3. 數位集章系統
+        // ==========================================
+        function earnStamp(id) {
+            if (!stamps.includes(id)) {
+                stamps.push(id);
+                localStorage.setItem('jt_stamps', JSON.stringify(stamps));
+                const def = stampDefs.find(s => s.id === id);
+                if (def) {
+                    showToast(`${i18n[currentLang].toastStampEarned}${def[currentLang]}`, '💮');
+                }
+                updateStampUI();
+                renderBooths();
+            }
+        }
+
+        function updateStampUI() {
+            document.getElementById('nav-stamp-count').textContent = `${stamps.length}/${stampDefs.length}`;
+        }
+
+        function openStampModal() {
+            renderStampCard();
+            const modal = document.getElementById('stamp-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeStampModal() {
+            const modal = document.getElementById('stamp-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderStampCard() {
+            const grid = document.getElementById('stamp-grid');
+            grid.innerHTML = stampDefs.map(s => {
+                const earned = stamps.includes(s.id);
+                return `
+                    <div class="rounded-2xl p-3 text-center border-2 transition-all ${earned ? 'bg-white border-tw-red shadow-sm' : 'bg-gray-100/80 border-dashed border-gray-300 opacity-60'}">
+                        <div class="text-3xl mb-1 ${earned ? 'stamp-badge' : 'grayscale'}">${earned ? s.emoji : '❔'}</div>
+                        <div class="text-xs font-bold ${earned ? 'text-tw-red' : 'text-gray-500'}">${s[currentLang]}</div>
+                    </div>
+                `;
+            }).join('');
+            
+            const completeBadge = document.getElementById('stamp-complete-badge');
+            if (stamps.length >= stampDefs.length) {
+                completeBadge.classList.remove('hidden');
+            } else {
+                completeBadge.classList.add('hidden');
+            }
+        }
+
+        // ==========================================
+        // 4. 線上文化展區
+        // ==========================================
+        function renderBooths() {
+            const grid = document.getElementById('booths-grid');
+            grid.innerHTML = boothsData.map(b => {
+                const isStamped = stamps.includes(b.id);
+                return `
+                    <button onclick="openBoothModal('${b.id}')" class="text-left glass-card rounded-3xl p-6 hover:-translate-y-1.5 transition-all duration-300 group relative overflow-hidden border-2 ${isStamped ? 'border-tw-red/30' : 'border-white'}">
+                        ${isStamped ? `<span class="absolute top-4 right-4 px-2 py-0.5 rounded-full bg-tw-red text-white text-[10px] font-bold">✓ ${i18n[currentLang].stamped}</span>` : ''}
+                        <div class="text-4xl mb-4 group-hover:scale-110 transition-transform inline-block">${b.emoji}</div>
+                        <div class="text-xs font-bold text-tw-red mb-1">${b.tag[currentLang]}</div>
+                        <h3 class="font-serif text-lg font-bold text-jp-indigo mb-2 leading-snug">${b.title[currentLang]}</h3>
+                        <p class="text-sm text-gray-600 mb-4">${b.short[currentLang]}</p>
+                        <div class="text-xs font-bold text-jp-indigo/70 group-hover:text-tw-red transition-colors">${i18n[currentLang].clickToRead}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function openBoothModal(id) {
+            const b = boothsData.find(item => item.id === id);
+            if (!b) return;
+            document.getElementById('modal-emoji').textContent = b.emoji;
+            document.getElementById('modal-tag').textContent = b.tag[currentLang];
+            document.getElementById('modal-title').textContent = b.title[currentLang];
+            document.getElementById('modal-content').textContent = b.content[currentLang];
+            document.getElementById('modal-compare').textContent = b.compare[currentLang];
+            
+            const modal = document.getElementById('booth-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            earnStamp(id);
+        }
+
+        function closeBoothModal() {
+            const modal = document.getElementById('booth-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // ==========================================
+        // 5. 互動小遊戲分頁切換
+        // ==========================================
+        function switchGameTab(tabName) {
+            document.querySelectorAll('.game-panel').forEach(p => p.classList.add('hidden'));
+            document.getElementById(`game-${tabName}`).classList.remove('hidden');
+
+            document.querySelectorAll('.game-tab').forEach(btn => {
+                btn.classList.remove('bg-jp-indigo', 'text-white', 'shadow-md');
+                btn.classList.add('bg-white', 'text-jp-indigo');
+            });
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('bg-white', 'text-jp-indigo');
+            activeBtn.classList.add('bg-jp-indigo', 'text-white', 'shadow-md');
+
+            if (tabName === 'memory' && !memoryInitialized) {
+                initMemoryGame();
+            }
+        }
+
+        // --- (A) 問答挑戰 ---
+        let quizIndex = 0;
+        let quizScore = 0;
+        let quizAnswered = false;
+
+        function startQuiz() {
+            quizIndex = 0;
+            quizScore = 0;
+            document.getElementById('quiz-start-view').classList.add('hidden');
+            document.getElementById('quiz-result-view').classList.add('hidden');
+            document.getElementById('quiz-play-view').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            quizAnswered = false;
+            const q = quizData[quizIndex];
+            document.getElementById('quiz-progress').textContent = `${quizIndex + 1} / ${quizData.length}`;
+            document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore}`;
+            document.getElementById('quiz-bar').style.width = `${((quizIndex + 1) / quizData.length) * 100}%`;
+            document.getElementById('quiz-question').textContent = q.q[currentLang];
+            document.getElementById('quiz-explanation').classList.add('hidden');
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+
+            const optContainer = document.getElementById('quiz-options');
+            optContainer.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="selectAnswer(${idx})" class="quiz-opt text-left px-5 py-3.5 rounded-2xl bg-white hover:bg-tw-gold/30 border-2 border-gray-200 font-medium text-jp-indigo transition-all">
+                    ${opt[currentLang]}
+                </button>
+            `).join('');
+        }
+
+        function selectAnswer(idx) {
+            if (quizAnswered) return;
+            quizAnswered = true;
+            const q = quizData[quizIndex];
+            const buttons = document.querySelectorAll('.quiz-opt');
+
+            buttons.forEach((btn, i) => {
+                btn.disabled = true;
+                if (i === q.answer) {
+                    btn.classList.add('border-emerald-500', 'bg-emerald-50', 'text-emerald-800');
+                } else if (i === idx) {
+                    btn.classList.add('border-red-400', 'bg-red-50', 'text-red-700');
+                }
+            });
+
+            if (idx === q.answer) quizScore += 20;
+            document.getElementById('quiz-score-badge').textContent = `Score: ${quizScore}`;
+            
+            const exp = document.getElementById('quiz-explanation');
+            exp.textContent = q.exp[currentLang];
+            exp.classList.remove('hidden');
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function nextQuestion() {
+            quizIndex++;
+            if (quizIndex < quizData.length) {
+                showQuestion();
+            } else {
+                showQuizResult();
+            }
+        }
+
+        function showQuizResult() {
+            document.getElementById('quiz-play-view').classList.add('hidden');
+            document.getElementById('quiz-result-view').classList.remove('hidden');
+            document.getElementById('quiz-final-score').textContent = `${quizScore} / 100`;
+            const msg = currentLang === 'zh'
+                ? (quizScore >= 80 ? '太厲害了！你是台日文化小達人！' : '很棒的嘗試！歡迎去文化展區逛逛了解更多趣聞。')
+                : (quizScore >= 80 ? '素晴らしい！あなたは日台文化マスターです！' : 'ナイスチャレンジ！文化ブースもぜひ見てみてね。');
+            document.getElementById('quiz-final-msg').textContent = msg;
+            earnStamp('game_quiz');
+        }
+
+        // --- (B) 線上求籤筒 ---
+        function drawOmikuji() {
+            const box = document.getElementById('omikuji-box');
+            const result = document.getElementById('omikuji-result');
+            result.classList.add('hidden');
+            box.classList.remove('shake-animation');
+            void box.offsetWidth; // 觸發重繪
+            box.classList.add('shake-animation');
+
+            setTimeout(() => {
+                const picked = omikujiList[Math.floor(Math.random() * omikujiList.length)];
+                document.getElementById('omikuji-luck').textContent = picked.luck[currentLang];
+                document.getElementById('omikuji-poem').textContent = picked.poem[currentLang];
+                document.getElementById('omikuji-advice').textContent = picked.advice[currentLang];
+                result.classList.remove('hidden');
+                earnStamp('game_omikuji');
+            }, 650);
+        }
+
+        // --- (C) 記憶翻牌對對碰 ---
+        let memoryInitialized = false;
+        let flippedCards = [];
+        let matchedCount = 0;
+        let moves = 0;
+        let timerInterval = null;
+        let seconds = 0;
+
+        function initMemoryGame() {
+            memoryInitialized = true;
+            flippedCards = [];
+            matchedCount = 0;
+            moves = 0;
+            seconds = 0;
+            clearInterval(timerInterval);
+            document.getElementById('memory-moves-count').textContent = '0';
+            document.getElementById('memory-timer').textContent = '0';
+            document.getElementById('memory-win-banner').classList.add('hidden');
+
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('memory-timer').textContent = seconds;
+            }, 1000);
+
+            const deck = [...memoryPairs, ...memoryPairs].sort(() => Math.random() - 0.5);
+            const grid = document.getElementById('memory-grid');
+            grid.innerHTML = deck.map((item, idx) => `
+                <div class="perspective cursor-pointer" onclick="flipCard(this, '${item.id}')">
+                    <div class="card-inner">
+                        <div class="card-front shadow-md text-2xl">🏮</div>
+                        <div class="card-back shadow-md p-1 text-center">
+                            <span class="text-2xl sm:text-3xl mb-1">${item.emoji}</span>
+                            <span class="mem-label text-[10px] sm:text-xs font-bold text-jp-indigo leading-tight" data-id="${item.id}">${item[currentLang]}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateMemoryLabels() {
+            document.querySelectorAll('.mem-label').forEach(el => {
+                const id = el.getAttribute('data-id');
+                const found = memoryPairs.find(p => p.id === id);
+                if (found) el.textContent = found[currentLang];
+            });
+        }
+
+        function flipCard(cardEl, id) {
+            if (flippedCards.length >= 2 || cardEl.classList.contains('card-flipped') || cardEl.classList.contains('card-matched')) return;
+            cardEl.classList.add('card-flipped');
+            flippedCards.push({ el: cardEl, id });
+
+            if (flippedCards.length === 2) {
+                moves++;
+                document.getElementById('memory-moves-count').textContent = moves;
+                const [c1, c2] = flippedCards;
+                if (c1.id === c2.id) {
+                    c1.el.classList.add('card-matched');
+                    c2.el.classList.add('card-matched');
+                    matchedCount++;
+                    flippedCards = [];
+                    if (matchedCount === memoryPairs.length) {
+                        clearInterval(timerInterval);
+                        const banner = document.getElementById('memory-win-banner');
+                        document.getElementById('memory-win-text').textContent = currentLang === 'zh'
+                            ? `太棒了！你在 ${seconds} 秒內、用了 ${moves} 步完成配對！`
+                            : `クリア！${seconds}秒・${moves}手で全ペア発見しました！`;
+                        banner.classList.remove('hidden');
+                    }
+                } else {
+                    setTimeout(() => {
+                        c1.el.classList.remove('card-flipped');
+                        c2.el.classList.remove('card-flipped');
+                        flippedCards = [];
+                    }, 750);
+                }
+            }
+        }
+
+        // ==========================================
+        // 6. 線上祈願牆
+        // ==========================================
+        function submitWish(e) {
+            e.preventDefault();
+            const name = document.getElementById('wish-name').value.trim();
+            const text = document.getElementById('wish-text').value.trim();
+            const style = document.querySelector('input[name="wish-style"]:checked').value;
+            if (!name || !text) return;
+
+            const today = new Date().toISOString().slice(0, 10).replace(/-/g, '/');
+            wishes.unshift({ name, style, text, time: today });
+            localStorage.setItem('jt_wishes', JSON.stringify(wishes));
+
+            document.getElementById('wish-form').reset();
+            renderWishes();
+            showToast(i18n[currentLang].toastWishPosted, style === 'lantern' ? '🏮' : '🪵');
+            earnStamp('wish_wall');
+        }
+
+        function renderWishes() {
+            const container = document.getElementById('wishes-container');
+            container.innerHTML = wishes.map(w => {
+                const isLantern = w.style === 'lantern';
+                return `
+                    <div class="rounded-2xl p-6 shadow-md transition-transform hover:-translate-y-1 relative ${
+                        isLantern 
+                        ? 'bg-gradient-to-br from-red-50 to-orange-50 border-2 border-tw-red/30' 
+                        : 'bg-gradient-to-br from-amber-50 to-yellow-50 border-2 border-amber-400/50'
+                    }">
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-xs font-bold px-2.5 py-1 rounded-full ${isLantern ? 'bg-tw-red/10 text-tw-red' : 'bg-amber-200/60 text-amber-900'}">
+                                ${isLantern ? '🏮 ' + i18n[currentLang].styleLantern : '🪵 ' + i18n[currentLang].styleEma}
+                            </span>
+                            <span class="text-[11px] text-gray-400">${w.time}</span>
+                        </div>
+                        <p class="text-jp-indigo font-medium leading-relaxed mb-4">「${escapeHtml(w.text)}」</p>
+                        <div class="text-right text-sm font-bold text-gray-600">— ${escapeHtml(w.name)}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function escapeHtml(str) {
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+
+        // 啟動初始化
+        window.addEventListener('DOMContentLoaded', () => {
+            createSakura();
+            applyTranslations();
+            renderBooths();
+            renderWishes();
+            updateStampUI();
+        });
+    </script>
+</body>
+</html>
